@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dow Jones Investment Performance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#081c2c;--blue:#176b91;--ink:#172b3a;--muted:#647789;--bg:#f2f6f9;--line:#dce5eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#071b2b,#124c69);color:white;padding:30px max(20px,calc((100% - 1200px)/2))}
+header small{letter-spacing:.14em;color:#a9c8d8;font-weight:700}h1{margin:8px 0;font-size:clamp(25px,4vw,38px)}header p{margin:0;color:#d2e1e9}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.notice{background:#fff7e6;border:1px solid #f0d9a6;padding:12px 15px;border-radius:10px;color:#72531b;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 3px 14px #102c4010}
+.kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.kpi{font-size:27px;font-weight:750;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.panel h2{font-size:17px;margin:0 0 12px}.chartbox{height:300px;position:relative}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.controls input,.controls select{border:1px solid var(--line);background:white;border-radius:8px;padding:10px 12px;font:inherit}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}th{background:var(--navy);color:white;cursor:pointer;position:sticky;top:0}th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#f1f7fa}.pos{color:#14744b;font-weight:650}.neg{color:#b23b3b;font-weight:650}.foot{color:var(--muted);font-size:12px;margin:22px 0 36px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.chartbox{height:260px}}
+</style></head><body>
+<header><small>FINANCIAL STATISTICS & BUSINESS INTELLIGENCE</small><h1>Dow Jones Investment Performance</h1><p>Interactive analysis · January–June 2011 · 30 stocks · 25 weeks · 750 observations</p></header>
+<main>
+<div class="notice"><b>Historical-data notice:</b> This dashboard analyses the 2011 UCI Dow Jones sample. It is not live market data, a forecast, or personal financial advice.</div>
+<section class="kpis">
+<div class="card"><div class="kpi-label">Stocks analysed</div><div class="kpi">30</div><div class="kpi-label">Across the DJIA sample</div></div>
+<div class="card"><div class="kpi-label">Stock-week observations</div><div class="kpi">750</div><div class="kpi-label">30 stocks × 25 weeks</div></div>
+<div class="card"><div class="kpi-label">Average weekly return</div><div class="kpi">0.05%</div><div class="kpi-label">Across all observations</div></div>
+<div class="card"><div class="kpi-label">Average volatility</div><div class="kpi">2.52%</div><div class="kpi-label">Weekly standard deviation</div></div>
+</section>
+<section class="grid">
+<div class="panel"><h2>Risk vs. return</h2><div class="chartbox"><canvas id="riskChart"></canvas></div></div>
+<div class="panel"><h2>Cumulative price return · selected stocks</h2><div class="chartbox"><canvas id="cumChart"></canvas></div></div>
+<div class="panel"><h2>Sharpe ratio leaders and laggards</h2><div class="chartbox"><canvas id="sharpeChart"></canvas></div></div>
+<div class="panel"><h2>Average trading volume</h2><div class="chartbox"><canvas id="volumeChart"></canvas></div></div>
+</section>
+<section class="panel" style="margin-top:16px"><h2>Stock metrics explorer</h2>
+<div class="controls"><input id="search" placeholder="Search ticker…" aria-label="Search ticker"><select id="sort"><option value="sharpe">Sort: Sharpe ratio</option><option value="mean">Mean return</option><option value="volatility">Volatility</option><option value="cumulative">Cumulative return</option><option value="volume">Average volume</option><option value="beta">Beta</option></select><select id="direction"><option value="desc">Highest first</option><option value="asc">Lowest first</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Ticker</th><th>Mean return %</th><th>Volatility %</th><th>Cumulative %</th><th>Avg volume (M)</th><th>Beta</th><th>Sharpe</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="grid">
+<div class="panel"><h2>Key findings</h2><ul>
+<li>IBM and KRFT had the strongest Sharpe ratios: 0.345 and 0.293.</li>
+<li>PFE (+13.45%) and AXP (+11.64%) led among higher-risk performers.</li>
+<li>BAC (−24.04%), CSCO (−26.99%) and HPQ (−17.34%) had the weakest cumulative outcomes.</li>
+<li>Mean return and volatility were negatively related (r = −0.47, p = 0.009).</li>
+<li>Average weekly return fell from +0.26% in Q1 to −0.15% in Q2.</li></ul></div>
+<div class="panel"><h2>Interpretation & limitations</h2><p>Weekly returns are open-to-close and exclude overnight gaps and dividends. Beta uses an equal-weighted 30-stock proxy; the risk-free rate is assumed approximately zero. Weekly Sharpe ratios are not annualised.</p><p>Use the report's recommendations as historical academic findings only. Re-test on longer, current data before drawing investment conclusions.</p></div>
+</section>
+<p class="foot">Source: UCI Dow Jones Index dataset, 750 rows (30 stocks × 25 weeks), January–June 2011. Metrics reproduced from the accompanying project report. Charts and filters run in your browser; an internet connection is required to load Chart.js from its CDN.</p>
+</main>
+<script>
+const stocks = [{"stock":"IBM","mean":0.59,"volatility":1.70,"cumulative":12.13,"volume":24.7,"beta":0.82,"sharpe":0.345},{"stock":"KRFT","mean":0.54,"volatility":1.86,"cumulative":8.94,"volume":44.8,"beta":0.25,"sharpe":0.293},{"stock":"PFE","mean":0.59,"volatility":2.45,"cumulative":13.45,"volume":227.5,"beta":0.76,"sharpe":0.242},{"stock":"AXP","mean":0.52,"volatility":2.68,"cumulative":11.64,"volume":35.2,"beta":1.11,"sharpe":0.195},{"stock":"UTX","mean":0.31,"volatility":2.01,"cumulative":6.49,"volume":18.3,"beta":1.19,"sharpe":0.153},{"stock":"DD","mean":0.36,"volatility":2.74,"cumulative":3.82,"volume":29.1,"beta":1.43,"sharpe":0.132},{"stock":"CVX","mean":0.34,"volatility":2.57,"cumulative":6.81,"volume":38.6,"beta":1.17,"sharpe":0.132},{"stock":"JNJ","mean":0.27,"volatility":2.05,"cumulative":3.88,"volume":56.0,"beta":0.94,"sharpe":0.132},{"stock":"MCD","mean":0.20,"volatility":1.78,"cumulative":6.15,"volume":32.2,"beta":0.46,"sharpe":0.110},{"stock":"MMM","mean":0.21,"volatility":1.99,"cumulative":4.77,"volume":15.7,"beta":1.20,"sharpe":0.104},{"stock":"BA","mean":0.25,"volatility":2.61,"cumulative":7.73,"volume":23.8,"beta":1.58,"sharpe":0.097},{"stock":"XOM","mean":0.24,"volatility":2.68,"cumulative":4.15,"volume":93.7,"beta":1.45,"sharpe":0.090},{"stock":"DIS","mean":0.18,"volatility":2.87,"cumulative":-0.42,"volume":47.4,"beta":1.54,"sharpe":0.061},{"stock":"INTC","mean":0.19,"volatility":3.29,"cumulative":0.90,"volume":299.0,"beta":1.50,"sharpe":0.057},{"stock":"WMT","mean":0.08,"volatility":1.52,"cumulative":-3.36,"volume":55.7,"beta":0.57,"sharpe":0.052},{"stock":"TRV","mean":0.11,"volatility":2.18,"cumulative":1.05,"volume":17.2,"beta":1.03,"sharpe":0.051},{"stock":"CAT","mean":0.15,"volatility":3.26,"cumulative":5.97,"volume":33.7,"beta":1.80,"sharpe":0.047},{"stock":"KO","mean":0.08,"volatility":1.76,"cumulative":-1.44,"volume":38.6,"beta":0.39,"sharpe":0.046},{"stock":"HD","mean":0.11,"volatility":2.45,"cumulative":-0.34,"volume":48.2,"beta":0.92,"sharpe":0.044},{"stock":"T","mean":0.06,"volatility":1.84,"cumulative":2.56,"volume":132.3,"beta":0.69,"sharpe":0.032},{"stock":"MRK","mean":-0.02,"volatility":2.68,"cumulative":-4.80,"volume":76.8,"beta":0.40,"sharpe":-0.008},{"stock":"PG","mean":-0.02,"volatility":1.64,"cumulative":-2.80,"volume":48.7,"beta":0.34,"sharpe":-0.010},{"stock":"JPM","mean":-0.07,"volatility":2.36,"cumulative":-8.16,"volume":151.1,"beta":1.02,"sharpe":-0.030},{"stock":"VZ","mean":-0.12,"volatility":1.67,"cumulative":-0.17,"volume":78.4,"beta":0.54,"sharpe":-0.074},{"stock":"AA","mean":-0.30,"volatility":3.59,"cumulative":-3.73,"volume":129.6,"beta":1.47,"sharpe":-0.084},{"stock":"GE","mean":-0.24,"volatility":2.14,"cumulative":-2.81,"volume":263.9,"beta":1.07,"sharpe":-0.112},{"stock":"HPQ","mean":-0.47,"volatility":3.90,"cumulative":-17.34,"volume":94.9,"beta":1.48,"sharpe":-0.121},{"stock":"MSFT","mean":-0.47,"volatility":1.91,"cumulative":-13.37,"volume":289.7,"beta":0.89,"sharpe":-0.245},{"stock":"CSCO","mean":-1.18,"volatility":3.95,"cumulative":-26.99,"volume":358.7,"beta":1.00,"sharpe":-0.298},{"stock":"BAC","mean":-0.98,"volatility":3.22,"cumulative":-24.04,"volume":723.0,"beta":1.00,"sharpe":-0.304}];
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function drawTable(){let q=document.getElementById('search').value.toUpperCase(),key=document.getElementById('sort').value,dir=document.getElementById('direction').value;let arr=stocks.filter(x=>x.stock.includes(q)).sort((a,b)=>(a[key]-b[key])*(dir==='desc'?-1:1));document.getElementById('rows').innerHTML=arr.map(x=>'<tr><td><b>'+x.stock+'</b></td><td class="'+(x.mean>=0?'pos':'neg')+'">'+fmt(x.mean)+'</td><td>'+fmt(x.volatility)+'</td><td class="'+(x.cumulative>=0?'pos':'neg')+'">'+fmt(x.cumulative)+'</td><td>'+fmt(x.volume,1)+'</td><td>'+fmt(x.beta,2)+'</td><td class="'+(x.sharpe>=0?'pos':'neg')+'">'+fmt(x.sharpe,3)+'</td></tr>').join('')}
+['search','sort','direction'].forEach(id=>document.getElementById(id).addEventListener('input',drawTable));drawTable();
+if(window.Chart){
+new Chart(document.getElementById('riskChart'),{type:'scatter',data:{datasets:[{label:'Stocks',data:stocks.map(x=>({x:x.volatility,y:x.mean})),pointRadius:5,backgroundColor:'#1976a2'}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Weekly volatility (%)'}},y:{title:{display:true,text:'Mean weekly return (%)'}}}}});
+const selected=['CSCO','BAC','HPQ','MSFT','JPM','MRK','AA','WMT','MCD','UTX','CVX','BA','KRFT','AXP','IBM','PFE'].map(s=>stocks.find(x=>x.stock===s));
+new Chart(document.getElementById('cumChart'),{type:'bar',data:{labels:selected.map(x=>x.stock),datasets:[{data:selected.map(x=>x.cumulative),backgroundColor:selected.map(x=>x.cumulative>=0?'#23845c':'#b84b4b')}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Cumulative return (%)'}}}}});
+const rank=[...stocks].sort((a,b)=>b.sharpe-a.sharpe);
+new Chart(document.getElementById('sharpeChart'),{type:'bar',data:{labels:rank.map(x=>x.stock),datasets:[{data:rank.map(x=>x.sharpe),backgroundColor:rank.map(x=>x.sharpe>=0?'#1976a2':'#b84b4b')}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Sharpe ratio'}}}}});
+const vol=[...stocks].sort((a,b)=>b.volume-a.volume).slice(0,10);
+new Chart(document.getElementById('volumeChart'),{type:'bar',data:{labels:vol.map(x=>x.stock),datasets:[{data:vol.map(x=>x.volume),backgroundColor:'#5797b6'}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Average weekly volume (millions)'}}}}});
+}
+</script></body></html>
